@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model conversation_memory {
+  conversation_id String        @id @db.Uuid
+  summary         String?
+  updated_at      DateTime      @default(now()) @db.Timestamp(6)
+  conversations   conversations @relation(fields: [conversation_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_conversation_memory_conversation")
+}
+
+model conversations {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id             String                @db.Uuid
+  title               String?
+  created_at          DateTime              @default(now()) @db.Timestamp(6)
+  last_message_at     DateTime?             @db.Timestamp(6)
+  conversation_memory conversation_memory?
+  message_attachments message_attachments[]
+  messages            messages[]
+
+  @@index([user_id, last_message_at(sort: Desc)], map: "idx_conversations_user_last_message")
+}
+
+model messages {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  conversation_id     String                @db.Uuid
+  role                String                @db.VarChar(10)
+  content             String
+  created_at          DateTime              @default(now()) @db.Timestamp(6)
+  message_attachments message_attachments[]
+  conversations       conversations         @relation(fields: [conversation_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_messages_conversation")
+
+  @@index([conversation_id, created_at], map: "idx_messages_conversation_created_at")
+}
+
+model message_attachments {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  message_id      String        @db.Uuid
+  conversation_id String        @db.Uuid
+  type            String        @db.VarChar(20)
+  path            String
+  mime_type       String        @db.VarChar(50)
+  size_bytes      BigInt
+  width           Int?
+  height          Int?
+  created_at      DateTime      @default(now()) @db.Timestamp(6)
+  conversations   conversations @relation(fields: [conversation_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_attachments_conversation")
+  messages        messages      @relation(fields: [message_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_attachments_message")
+
+  @@index([conversation_id], map: "idx_attachments_conversation")
+  @@index([message_id], map: "idx_attachments_message")
+}
