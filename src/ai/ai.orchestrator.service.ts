@@ -50,15 +50,21 @@ export class AiOrchestratorService {
         try {
           socket.emit('ai_token', { conversationId, token: 'Görseliniz analiz ediliyor, lütfen bekleyin...\n' });
           
-          const { readFile } = require('fs/promises');
-          const path = require('path');
-          
-          const relativePath = attachment.path.replace(/^[/\\]+/, '');
-          const absolutePath = path.resolve(process.cwd(), relativePath);
-          const fileBuffer = await readFile(absolutePath);
+          let fileBuffer: Buffer;
+          if (attachment.path.startsWith('http')) {
+            const fetchRes = await fetch(attachment.path);
+            if (!fetchRes.ok) throw new Error('Failed to fetch image from URL');
+            fileBuffer = Buffer.from(await fetchRes.arrayBuffer());
+          } else {
+            const { readFile } = require('fs/promises');
+            const path = require('path');
+            const relativePath = attachment.path.replace(/^[/\\]+/, '');
+            const absolutePath = path.resolve(process.cwd(), relativePath);
+            fileBuffer = await readFile(absolutePath);
+          }
           
           const formData = new FormData();
-          const blob = new Blob([fileBuffer], { type: attachment.mime_type || 'image/webp' });
+          const blob = new Blob([new Uint8Array(fileBuffer)], { type: attachment.mime_type || 'image/webp' });
           formData.append('file', blob, 'image.webp');
 
           const response = await fetch('http://127.0.0.1:8000/predict', {

@@ -1,10 +1,12 @@
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../generated/prisma"
+  previewFeatures = ["multiSchema"]
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
+  schemas   = ["chat_schema"]
 }
 
 model conversation_memory {
@@ -12,6 +14,7 @@ model conversation_memory {
   summary         String?
   updated_at      DateTime      @default(now()) @db.Timestamp(6)
   conversations   conversations @relation(fields: [conversation_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_conversation_memory_conversation")
+  @@schema("chat_schema")
 }
 
 model conversations {
@@ -25,6 +28,7 @@ model conversations {
   messages            messages[]
 
   @@index([user_id, last_message_at(sort: Desc)], map: "idx_conversations_user_last_message")
+  @@schema("chat_schema")
 }
 
 model messages {
@@ -37,6 +41,7 @@ model messages {
   conversations       conversations         @relation(fields: [conversation_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_messages_conversation")
 
   @@index([conversation_id, created_at], map: "idx_messages_conversation_created_at")
+  @@schema("chat_schema")
 }
 
 model message_attachments {
@@ -55,4 +60,5 @@ model message_attachments {
 
   @@index([conversation_id], map: "idx_attachments_conversation")
   @@index([message_id], map: "idx_attachments_message")
+  @@schema("chat_schema")
 }
