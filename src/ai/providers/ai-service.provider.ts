@@ -22,13 +22,19 @@ export class AiServiceProvider implements AiProvider, OnModuleInit {
 
   private loadKeys() {
     try {
+      if (process.env.API_KEYS_JSON) {
+        this.keys = JSON.parse(process.env.API_KEYS_JSON);
+        this.logger.log(`Loaded ${this.keys.length} API keys from environment variables.`);
+        return;
+      }
+
       const keysPath = path.resolve(process.cwd(), 'apikeys.json');
       if (fs.existsSync(keysPath)) {
         const fileContent = fs.readFileSync(keysPath, 'utf-8');
         this.keys = JSON.parse(fileContent);
-        this.logger.log(`Loaded ${this.keys.length} API keys.`);
+        this.logger.log(`Loaded ${this.keys.length} API keys from apikeys.json.`);
       } else {
-        this.logger.warn(`apikeys.json not found in ${keysPath}`);
+        this.logger.warn(`apikeys.json not found and API_KEYS_JSON env variable is not set.`);
       }
     } catch (e) {
       this.logger.error('Failed to load API keys', e instanceof Error ? e.stack : String(e));
