@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
+﻿import { Injectable } from '@nestjs/common';
 
-import type { Prisma } from '../../generated/prisma/client';
+import type { Prisma } from '@prisma/client';
 import { AttachmentsRepository } from './attachments.repository';
 
 type Client = Prisma.TransactionClient;
@@ -28,3 +28,4 @@ export class AttachmentsService {
     return this.repo.findById(id, conversationId, messageId);
   }
 }
+

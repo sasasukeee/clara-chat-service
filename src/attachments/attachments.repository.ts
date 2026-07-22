@@ -1,7 +1,7 @@
-import { Injectable } from '@nestjs/common';
+﻿import { Injectable } from '@nestjs/common';
 import { v4 as uuidv4 } from 'uuid';
 
-import type { Prisma } from '../../generated/prisma/client';
+import type { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 
 type Client = Prisma.TransactionClient | PrismaService;
@@ -48,3 +48,4 @@ export class AttachmentsRepository {
     });
   }
 }
+
